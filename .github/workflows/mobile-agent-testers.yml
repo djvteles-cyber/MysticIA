@@ -48,7 +48,7 @@ jobs:
           WEB_URL: ${{ inputs.web_url }}
           TESTER_REPO: ${{ inputs.tester_repo }}
         run: |
-          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:' || ['localhost','127.0.0.1','::1'].includes(u.hostname)) process.exit(1); const r=process.env.TESTER_REPO.split('/'); if(r.length!==2 || r.some(x=>! /^[A-Za-z0-9_.-]+$/.test(x)) || process.env.TESTER_REPO.toLowerCase()==='pierridotite/mobile-agent-testers') process.exit(1);"
+          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:' || u.username || u.password || ['localhost','127.0.0.1','[::1]'].includes(u.hostname)) process.exit(1); const r=process.env.TESTER_REPO.split('/'); if(r.length!==2 || r.some(x=>! /^[A-Za-z0-9_.-]+$/.test(x)) || process.env.TESTER_REPO.toLowerCase()==='pierridotite/mobile-agent-testers') process.exit(1);"
 
       - name: Dispatch tests to your mobile-agent-testers fork
         uses: actions/github-script@v7
@@ -77,4 +77,4 @@ jobs:
                 brief: 'Explore MysticIA as a first-time user. Test navigation, login and account flows, chat composition, model selection, settings, accessibility, responsive layouts, loading/error states, and report reproducible defects. Do not submit real personal data or destructive actions.'
               }
             });
-            core.info('Dispatched web QA run to pierridotite/mobile-agent-testers.');
+            core.info(`Dispatched web QA run to ${owner}/${repo}.`);
