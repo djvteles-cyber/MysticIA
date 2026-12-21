@@ -1,0 +1,69 @@
+name: Mobile Agent Testers
+
+on:
+  workflow_dispatch:
+    inputs:
+      web_url:
+        description: Public staging URL of MysticIA (never production)
+        required: true
+        type: string
+      web_personas:
+        description: Web personas to run
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - tom
+          - amelie
+          - lena
+          - arjun
+      model:
+        description: Test model; API usage may incur charges
+        required: true
+        default: haiku
+        type: choice
+        options:
+          - haiku
+          - sonnet
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-agent-testers
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Dispatch web QA agents
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate staging URL
+        env:
+          WEB_URL: ${{ inputs.web_url }}
+        run: |
+          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:') process.exit(1); if(/localhost|127\\.0\\.0\\.1/.test(u.hostname)) process.exit(1);"
+
+      - name: Dispatch tests to mobile-agent-testers
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.MOBILE_AGENT_TESTERS_TOKEN }}
+          script: |
+            const result = await github.rest.actions.createWorkflowDispatch({
+              owner: 'pierridotite',
+              repo: 'mobile-agent-testers',
+              workflow_id: 'agent-testers.yml',
+              ref: 'main',
+              inputs: {
+                source_repo: 'djvteles-cyber/MysticIA',
+                ref: 'main',
+                web_personas: '${{ inputs.web_personas }}',
+                web_url: '${{ inputs.web_url }}',
+                android_personas: 'none',
+                ios_personas: 'none',
+                model: '${{ inputs.model }}',
+                brief: 'Explore MysticIA as a first-time user. Test navigation, login and account flows, chat composition, model selection, settings, accessibility, responsive layouts, loading/error states, and report reproducible defects. Do not submit real personal data or destructive actions.'
+              }
+            });
+            core.info('Dispatched web QA run to pierridotite/mobile-agent-testers.');
