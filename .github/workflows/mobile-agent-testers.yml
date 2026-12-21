@@ -43,14 +43,18 @@ jobs:
         env:
           WEB_URL: ${{ inputs.web_url }}
         run: |
-          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:') process.exit(1); if(/localhost|127\\.0\\.0\\.1/.test(u.hostname)) process.exit(1);"
+          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:' || ['localhost','127.0.0.1','::1'].includes(u.hostname)) process.exit(1);"
 
       - name: Dispatch tests to mobile-agent-testers
         uses: actions/github-script@v7
+        env:
+          WEB_URL: ${{ inputs.web_url }}
+          WEB_PERSONAS: ${{ inputs.web_personas }}
+          TEST_MODEL: ${{ inputs.model }}
         with:
           github-token: ${{ secrets.MOBILE_AGENT_TESTERS_TOKEN }}
           script: |
-            const result = await github.rest.actions.createWorkflowDispatch({
+            await github.rest.actions.createWorkflowDispatch({
               owner: 'pierridotite',
               repo: 'mobile-agent-testers',
               workflow_id: 'agent-testers.yml',
@@ -58,11 +62,11 @@ jobs:
               inputs: {
                 source_repo: 'djvteles-cyber/MysticIA',
                 ref: 'main',
-                web_personas: '${{ inputs.web_personas }}',
-                web_url: '${{ inputs.web_url }}',
+                web_personas: process.env.WEB_PERSONAS,
+                web_url: process.env.WEB_URL,
                 android_personas: 'none',
                 ios_personas: 'none',
-                model: '${{ inputs.model }}',
+                model: process.env.TEST_MODEL,
                 brief: 'Explore MysticIA as a first-time user. Test navigation, login and account flows, chat composition, model selection, settings, accessibility, responsive layouts, loading/error states, and report reproducible defects. Do not submit real personal data or destructive actions.'
               }
             });
