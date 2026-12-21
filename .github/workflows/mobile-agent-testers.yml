@@ -43,12 +43,84 @@ jobs:
     name: Dispatch web QA agents
     runs-on: ubuntu-latest
     steps:
-      - name: Validate target and staging URL
+      - name: Validate target and public staging URL
         env:
           WEB_URL: ${{ inputs.web_url }}
           TESTER_REPO: ${{ inputs.tester_repo }}
         run: |
-          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:' || u.username || u.password || ['localhost','127.0.0.1','[::1]'].includes(u.hostname)) process.exit(1); const r=process.env.TESTER_REPO.split('/'); if(r.length!==2 || r.some(x=>! /^[A-Za-z0-9_.-]+$/.test(x)) || process.env.TESTER_REPO.toLowerCase()==='pierridotite/mobile-agent-testers') process.exit(1);"
+          node <<'NODE'
+          const { lookup } = require('node:dns/promises');
+          const { isIP } = require('node:net');
+
+          const fail = (message) => {
+            console.error(message);
+            process.exit(1);
+          };
+
+          const privateIPv4 = (address) => {
+            const parts = address.split('.').map(Number);
+            if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return true;
+            const [a, b, c] = parts;
+            return a === 0 || a === 10 || a === 127 || a >= 224 ||
+              (a === 100 && b >= 64 && b <= 127) ||
+              (a === 169 && b === 254) ||
+              (a === 172 && b >= 16 && b <= 31) ||
+              (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2) || (b === 88 && c === 99))) ||
+              (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+              (a === 203 && b === 0 && c === 113);
+          };
+
+          const privateAddress = (address) => {
+            const version = isIP(address);
+            if (version === 4) return privateIPv4(address);
+            if (version === 6) {
+              const value = address.toLowerCase();
+              return value === '::' || value === '::1' || value.startsWith('fc') ||
+                value.startsWith('fd') || value.startsWith('fe8') ||
+                value.startsWith('fe9') || value.startsWith('fea') ||
+                value.startsWith('feb') || value.startsWith('ff') ||
+                value.startsWith('::ffff:');
+            }
+            return true;
+          };
+
+          (async () => {
+            let url;
+            try {
+              url = new URL(process.env.WEB_URL);
+            } catch {
+              fail('WEB_URL must be a valid public HTTPS URL.');
+            }
+
+            const hostname = url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+            if (url.protocol !== 'https:' || url.username || url.password ||
+                !hostname.includes('.') || ['localhost', 'localhost.localdomain'].includes(hostname) ||
+                ['.localhost', '.local', '.internal', '.test', '.invalid', '.example'].some((suffix) => hostname.endsWith(suffix))) {
+              fail('WEB_URL must use HTTPS and a public hostname without credentials.');
+            }
+
+            let addresses;
+            if (isIP(hostname)) {
+              addresses = [{ address: hostname }];
+            } else {
+              try {
+                addresses = await lookup(hostname, { all: true, verbatim: true });
+              } catch {
+                fail('WEB_URL hostname could not be resolved.');
+              }
+            }
+            if (!addresses.length || addresses.some(({ address }) => privateAddress(address))) {
+              fail('WEB_URL must resolve only to public IP addresses.');
+            }
+
+            const target = process.env.TESTER_REPO;
+            const parts = target.split('/');
+            if (parts.length !== 2 || parts.some((part) => !/^[A-Za-z0-9_.-]+$/.test(part)) ||
+                target.toLowerCase() === 'pierridotite/mobile-agent-testers') {
+              fail('TESTER_REPO must be your own repository in owner/name format.');
+            }
+          })().catch((error) => fail(error.message));
+          NODE
 
       - name: Dispatch tests to your mobile-agent-testers fork
         uses: actions/github-script@v7
