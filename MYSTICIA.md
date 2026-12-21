@@ -145,3 +145,12 @@ PR de integração: https://github.com/djvteles-cyber/MysticIA/pull/1
 - `.github/workflows/deploy-mysticia.yml`: valida a configuração Compose em PRs e oferece deploy SSH em `main` quando os secrets de servidor estão configurados.
 - Nenhum servidor, domínio, conta de hospedagem ou credencial SSH foi criado. A infraestrutura está preparada em código, mas o deploy real depende de servidor Linux, DNS, portas 80/443 e secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` e `DEPLOY_PATH`.
 - O workflow não inicia contratação nem serviço pago. A execução de produção deve ser feita apenas após configuração do servidor e do arquivo `deploy/.env`.
+
+
+### Revisão complementar da implantação
+
+- Compose inclui montagem somente leitura de `librechat.yaml`; o servidor deve criar esse arquivo a partir de `librechat.example.yaml` antes de iniciar.
+- Variáveis de identidade MysticIA são definidas no container (`APP_TITLE`, `APP_LOGO_URL`, `APP_ICON_URL`).
+- API usa encerramento gracioso de 75 segundos para não interromper operações em andamento.
+- A documentação lista geração local de segredos aleatórios. Nenhum segredo real foi incluído no repositório.
+- A validação inicial de Compose passou antes desses últimos ajustes; a revisão atualizada ainda precisa de CI para validar novamente.
