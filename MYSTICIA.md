@@ -134,3 +134,14 @@ PR de integração: https://github.com/djvteles-cyber/MysticIA/pull/1
 | Testar a interface web com personas web | Preparada |
 | Desativar personas Android/iOS nesta integração | Ativa |
 | Não enviar relatórios criptografados para a chave do upstream | Ativa |
+
+
+## 10. Preparação de implantação de produção
+
+- `deploy/compose.production.yaml`: stack de produção com API MysticIA construída a partir do repositório, MongoDB com autenticação, Meilisearch, pgvector/RAG e Caddy para HTTPS automático.
+- `deploy/Caddyfile`: proxy reverso com certificados TLS automáticos para o domínio configurado.
+- `deploy/.env.production.example`: modelo de variáveis; deve ser copiado para `deploy/.env` no servidor e preenchido com segredos gerados localmente. O arquivo real não deve ser versionado.
+- `deploy/README.md`: requisitos, preparação inicial, comandos e secrets de deploy.
+- `.github/workflows/deploy-mysticia.yml`: valida a configuração Compose em PRs e oferece deploy SSH em `main` quando os secrets de servidor estão configurados.
+- Nenhum servidor, domínio, conta de hospedagem ou credencial SSH foi criado. A infraestrutura está preparada em código, mas o deploy real depende de servidor Linux, DNS, portas 80/443 e secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` e `DEPLOY_PATH`.
+- O workflow não inicia contratação nem serviço pago. A execução de produção deve ser feita apenas após configuração do servidor e do arquivo `deploy/.env`.
