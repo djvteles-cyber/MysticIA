@@ -23,7 +23,7 @@ Os agentes são testadores: não alteram nem corrigem automaticamente o código 
 2. Dentro da cópia, executar `./setup.sh` (Windows: `./setup.ps1`). O script gera o par de chaves, mantém a chave privada na sua máquina, configura `ARTIFACT_PASSPHRASE`, solicita a credencial do modelo e publica `results_public.pem`. **Guarde a chave privada**: sem ela não será possível descriptografar os relatórios.
 3. Criar um token do GitHub com permissão para disparar Actions na sua cópia do testador.
 4. Salvar esse token como secret `MOBILE_AGENT_TESTERS_TOKEN` em **Settings → Secrets and variables → Actions** do MysticIA.
-5. No workflow do MysticIA, informar o nome da sua cópia no campo `tester_repo` (`dono/repositorio`).
+5. No workflow do MysticIA, informar o nome da sua cópia no campo `tester_repo` (`dono/repositorio`). O workflow confirma pela API do GitHub que o destino é realmente um fork de `pierridotite/mobile-agent-testers` antes de despachar.
 
 Não coloque tokens, chaves, senhas ou parâmetros de autenticação na URL de staging (incluindo query string e fragmento), em arquivos, inputs públicos de workflow ou mensagens de chat. O workflow rejeita URLs com credenciais, query string ou fragmento.
 
