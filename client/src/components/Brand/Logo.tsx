@@ -23,7 +23,7 @@ type LogoProps = {
 };
 
 /**
- * The LibreChat logo, as the deployment configured it (`interface.logo`, or `APP_LOGO_URL` and
+ * The MysticIA logo, as the deployment configured it (`interface.logo`, or `APP_LOGO_URL` and
  * `APP_LOGO_DARK_URL`). Every place the logo sits renders this, so a new one honors the setting
  * without reading the config itself.
  */
@@ -49,7 +49,7 @@ export default function Logo({ className, alt, titleFallback = false }: LogoProp
   const dark = useAuthImage(brand.darkUrl);
   const bundled = useAuthImage(DEFAULT_LOGO);
 
-  const title = brand.title?.trim() || 'LibreChat';
+  const title = brand.title?.trim() || 'MysticIA';
   const label = alt ?? localize('com_ui_logo', { 0: title });
   const [baseId, base] = light.showImage
     ? (['light', light] as const)
