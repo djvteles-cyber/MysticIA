@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { condition, interpolate } from './expressions.mjs';
-import { SUITES, plan, stale, supersede, verify } from './merge-gate.mjs';
+import { SUITES, missingSuites, plan, stale, supersede, verify } from './merge-gate.mjs';
 
 const REPO = 'LibreChat-AI/LibreChat';
 const workflowsDir = new URL('../workflows/', import.meta.url);
@@ -126,6 +126,19 @@ const NIGHTLY = 'coverage';
 const OPTIONAL = new Set([NIGHTLY]);
 const ran = (jobs) => Object.keys(jobs).filter((id) => jobs[id].result === 'success');
 const skipped = (jobs) => Object.keys(jobs).filter((id) => jobs[id].result === 'skipped');
+
+test('path-filtered suite discovery matches workflow paths from the commit run list', () => {
+  const runs = [
+    { path: '.github/workflows/backend-review.yml' },
+    { path: '.github/workflows/cache-integration-tests.yml' },
+    { path: '.github/workflows/unrelated.yml' },
+  ];
+  assert.deepEqual(
+    missingSuites(runs).map((suite) => suite.context),
+    SUITES.filter((suite) => !['backend-review.yml', 'cache-integration-tests.yml'].includes(suite.workflow))
+      .map((suite) => suite.context),
+  );
+});
 
 test('every gated workflow starts for a merge group and closes in one gate over all of its jobs', () => {
   for (const suite of SUITES) {
