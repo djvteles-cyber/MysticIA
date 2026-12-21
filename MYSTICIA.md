@@ -154,3 +154,12 @@ PR de integração: https://github.com/djvteles-cyber/MysticIA/pull/1
 - API usa encerramento gracioso de 75 segundos para não interromper operações em andamento.
 - A documentação lista geração local de segredos aleatórios. Nenhum segredo real foi incluído no repositório.
 - A validação inicial de Compose passou antes desses últimos ajustes; a revisão atualizada ainda precisa de CI para validar novamente.
+
+
+## 11. Revisão de CI — 21/12/2026
+
+- Na revisão da execução paralela da PR #1, passaram Merge Gate, Merge Gate Tests, Repository Safety, Static Checks, Docker Build Smoke Tests (incluindo inicialização da imagem de produção), Lighthouse CI, Channel Gateway e Bombadil.
+- Os testes do backend estavam em execução durante esta revisão; os shards de API e TypeScript concluídos estavam aprovados, enquanto data-schemas, um shard de API e Golden agent runs ainda aguardavam conclusão.
+- O frontend teve 1 falha em 7.253 testes: a expectativa do fallback de logo em AuthLayout.spec.tsx ainda apontava para assets/logo.svg, embora a marca padrão já fosse assets/mysticia-logo.svg. Corrigido na branch com commit 1e79d4849417593636a89d5d2fecab95431b49fb; a CI do novo commit deve confirmar a correção.
+- A etapa axe-linter pode concluir sem executar a análise real quando AXE_LINTER_API_KEY não está configurado; esse check não deve ser interpretado como auditoria de acessibilidade concluída.
+- A validação do workflow de deploy não equivale a implantação: sem servidor e secrets de deploy, nenhuma instância pública é criada.
