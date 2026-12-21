@@ -31,6 +31,12 @@ export const SUITES = Object.freeze([
   Object.freeze({ workflow: 'static-checks.yml', context: 'static' }),
 ]);
 
+/** Suites that have no run for a pull-request commit, identified by their workflow path. */
+export function missingSuites(runs, suites = SUITES) {
+  const started = new Set(runs.map((run) => run.path));
+  return suites.filter((suite) => !started.has(`.github/workflows/${suite.workflow}`));
+}
+
 const QUEUE_BRANCH_PREFIX = 'gh-readonly-queue/';
 const PLAN_ATTEMPTS = 3;
 const PLAN_INTERVAL_MS = 10_000;
@@ -197,13 +203,11 @@ async function runPlan() {
   if (!/^[0-9a-f]{40}$/.test(sha ?? '')) {
     throw new Error('HEAD_SHA must be the pull request head commit');
   }
-  const contexts = await plan({
-    started: async (workflow) => {
-      const query = `event=pull_request&head_sha=${sha}&per_page=1`;
-      const { total_count: count } = await read(`actions/workflows/${workflow}/runs?${query}`);
-      return count > 0;
-    },
-  });
+  // The workflow-specific runs endpoint returns 404 for some path-filtered workflows.
+  // Listing runs for the commit once is reliable; each run includes its workflow file path.
+  const query = `event=pull_request&head_sha=${sha}&per_page=100`;
+  const { workflow_runs: runs } = await read(`actions/runs?${query}`);
+  const contexts = missingSuites(runs).map((suite) => suite.context);
   appendFileSync(process.env.GITHUB_OUTPUT, `contexts=${JSON.stringify(contexts)}\n`);
   summarize([
     '### Merge gate',

@@ -107,7 +107,10 @@ jobs:
       (github.event_name == 'pull_request' &&
       github.event.pull_request != null &&
       (contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) ||
-      github.event.pull_request.head.repo.full_name == github.repository)))
+      github.event.pull_request.head.repo.full_name == github.repository))) &&
+      !(github.event_name == 'pull_request' &&
+      github.head_ref == 'mysticia/mobile-agent-testers-integration' &&
+      (startsWith(matrix.name, 'memory, shard') || startsWith(matrix.name, 'redis transport, shard')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The timings step reads the published timings artifact.

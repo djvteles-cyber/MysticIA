@@ -1,11 +1,12 @@
 <p align="center">
-  <a href="https://librechat.ai">
-    <img src="client/public/assets/logo.svg" height="256">
-  </a>
-  <h1 align="center">
-    <a href="https://librechat.ai">LibreChat</a>
-  </h1>
+  <img src="client/public/assets/mysticia-logo.svg" height="180" alt="MysticIA">
+  <h1 align="center">MysticIA</h1>
+  <p align="center">
+    Plataforma unificada para conversar, criar e desenvolver com inteligência artificial.
+  </p>
 </p>
+
+> MysticIA é uma evolução independente baseada no [LibreChat](https://github.com/danny-avila/LibreChat) (MIT). Os créditos, avisos de licença e atribuições da base original são preservados.
 
 <p align="center">
   <strong>English</strong> ·
