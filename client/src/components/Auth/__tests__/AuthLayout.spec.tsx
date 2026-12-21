@@ -286,7 +286,7 @@ describe('AuthLayout stability', () => {
     fireEvent.error(custom);
 
     const bundled = screen.getByRole('img', { name: /Northwind Auth Logo/i });
-    expect(bundled).toHaveAttribute('src', 'assets/logo.svg');
+    expect(bundled).toHaveAttribute('src', 'assets/mysticia-logo.svg');
 
     fireEvent.error(bundled);
 
