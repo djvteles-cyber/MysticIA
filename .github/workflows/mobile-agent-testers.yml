@@ -3,6 +3,10 @@ name: Mobile Agent Testers
 on:
   workflow_dispatch:
     inputs:
+      tester_repo:
+        description: Your fork of pierridotite/mobile-agent-testers (owner/name)
+        required: true
+        type: string
       web_url:
         description: Public staging URL of MysticIA (never production)
         required: true
@@ -39,24 +43,27 @@ jobs:
     name: Dispatch web QA agents
     runs-on: ubuntu-latest
     steps:
-      - name: Validate staging URL
+      - name: Validate target and staging URL
         env:
           WEB_URL: ${{ inputs.web_url }}
+          TESTER_REPO: ${{ inputs.tester_repo }}
         run: |
-          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:' || ['localhost','127.0.0.1','::1'].includes(u.hostname)) process.exit(1);"
+          node -e "const u=new URL(process.env.WEB_URL); if(u.protocol!=='https:' || ['localhost','127.0.0.1','::1'].includes(u.hostname)) process.exit(1); const r=process.env.TESTER_REPO.split('/'); if(r.length!==2 || r.some(x=>! /^[A-Za-z0-9_.-]+$/.test(x)) || process.env.TESTER_REPO.toLowerCase()==='pierridotite/mobile-agent-testers') process.exit(1);"
 
-      - name: Dispatch tests to mobile-agent-testers
+      - name: Dispatch tests to your mobile-agent-testers fork
         uses: actions/github-script@v7
         env:
           WEB_URL: ${{ inputs.web_url }}
           WEB_PERSONAS: ${{ inputs.web_personas }}
           TEST_MODEL: ${{ inputs.model }}
+          TESTER_REPO: ${{ inputs.tester_repo }}
         with:
           github-token: ${{ secrets.MOBILE_AGENT_TESTERS_TOKEN }}
           script: |
+            const [owner, repo] = process.env.TESTER_REPO.split('/');
             await github.rest.actions.createWorkflowDispatch({
-              owner: 'pierridotite',
-              repo: 'mobile-agent-testers',
+              owner,
+              repo,
               workflow_id: 'agent-testers.yml',
               ref: 'main',
               inputs: {
