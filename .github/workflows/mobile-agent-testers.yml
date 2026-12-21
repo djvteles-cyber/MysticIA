@@ -160,7 +160,7 @@ jobs:
               owner,
               repo,
               workflow_id: 'agent-testers.yml',
-              ref: 'main',
+              ref: target.data.default_branch,
               inputs: {
                 source_repo: 'djvteles-cyber/MysticIA',
                 ref: process.env.SOURCE_REF,
