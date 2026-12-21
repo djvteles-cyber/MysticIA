@@ -23,7 +23,7 @@ Esta configuração sobe o MysticIA com Docker Compose, MongoDB autenticado, Mei
 6. Gere segredos aleatórios no próprio servidor: `JWT_SECRET=$(openssl rand -hex 32)`, `CREDS_KEY=$(openssl rand -hex 16)`, `CREDS_IV=$(openssl rand -hex 8)`, `MONGO_PASSWORD=$(openssl rand -hex 32)`, `MEILI_MASTER_KEY=$(openssl rand -hex 32)` e `RAG_DB_PASSWORD=$(openssl rand -hex 32)`. Copie cada valor para a variável correspondente. Nunca reutilize os valores de exemplo.
 7. Inicie:
    `cd /opt/mysticia && docker compose --env-file deploy/.env -f deploy/compose.production.yaml up -d --build`
-7. Confira:
+8. Confira:
    `docker compose --env-file deploy/.env -f deploy/compose.production.yaml ps`
    `docker compose --env-file deploy/.env -f deploy/compose.production.yaml logs -f api caddy`
 
