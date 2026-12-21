@@ -88,7 +88,15 @@ Nenhum teste automatizado de agentes foi iniciado nesta integração. Não há r
 7. Abrir PR para `dev`, descrevendo problema, solução, testes executados e limitações.
 8. Não fazer merge ou deploy automaticamente sem autorização explícita.
 
-## 6. Estado atual registrado
+## 6. Identidade visual e interface
+
+- Nome padrão exibido no navegador e no título da aplicação: `MysticIA`.
+- Marca padrão: `client/public/assets/mysticia-logo.svg`, usada como logo, ícone do navegador e ícone da aplicação.
+- `.env.example` define `APP_TITLE=MysticIA`, `APP_LOGO_URL=assets/mysticia-logo.svg` e `APP_ICON_URL=assets/mysticia-logo.svg`; uma implantação existente deve atualizar seu `.env` com esses valores.
+- A marca padrão do componente React também usa `MysticIA` quando a configuração de implantação não informa outro título.
+- A atribuição e a licença MIT da base LibreChat devem ser preservadas nos materiais legais e de distribuição.
+
+## 7. Estado atual registrado
 
 - [x] Repositório MysticIA identificado como fork do LibreChat.
 - [x] Branch `dev` criada a partir de `main`.
@@ -106,7 +114,7 @@ Nenhum teste automatizado de agentes foi iniciado nesta integração. Não há r
 
 PR de integração: https://github.com/djvteles-cyber/MysticIA/pull/1
 
-## 7. Segurança, privacidade e custos
+## 8. Segurança, privacidade e custos
 
 - Nunca gravar tokens, senhas, chaves privadas ou credenciais em commits, issues ou logs.
 - Não colocar segredos em inputs de workflows: os inputs de execução podem ser visíveis no GitHub.
@@ -116,7 +124,7 @@ PR de integração: https://github.com/djvteles-cyber/MysticIA/pull/1
 - Não disparar workflows que chamem modelos pagos sem credenciais e autorização apropriadas.
 - Não alegar que testes passaram sem evidência de execução.
 
-## 8. Histórico de decisões
+## 9. Histórico de decisões
 
 | Decisão | Estado |
 |---|---|
