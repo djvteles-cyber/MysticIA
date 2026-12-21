@@ -14,11 +14,14 @@ Esta configuração sobe o MysticIA com Docker Compose, MongoDB autenticado, Mei
 1. Instale Docker Engine e Docker Compose pelo procedimento oficial da distribuição.
 2. Clone este repositório no servidor:
    `git clone --branch main --depth 1 https://github.com/djvteles-cyber/MysticIA.git /opt/mysticia`
-3. Crie o arquivo de ambiente:
+3. Crie a configuração YAML:
+   `cp /opt/mysticia/librechat.example.yaml /opt/mysticia/librechat.yaml`
+   Revise as opções em `librechat.yaml`; a configuração é montada em modo somente leitura no container.
+4. Crie o arquivo de ambiente:
    `cp /opt/mysticia/deploy/.env.production.example /opt/mysticia/deploy/.env`
-4. Edite `/opt/mysticia/deploy/.env`: informe o domínio real, e-mail e segredos fortes exclusivos.
-5. Gere segredos aleatórios no próprio servidor com `openssl rand -hex 32`. Para `CREDS_KEY`, use 16 bytes (`openssl rand -hex 16`); para `CREDS_IV`, use 8 bytes (`openssl rand -hex 8`). Nunca reutilize os valores de exemplo.
-6. Inicie:
+5. Edite `/opt/mysticia/deploy/.env`: informe o domínio real, e-mail e segredos fortes exclusivos.
+6. Gere segredos aleatórios no próprio servidor: `JWT_SECRET=$(openssl rand -hex 32)`, `CREDS_KEY=$(openssl rand -hex 16)`, `CREDS_IV=$(openssl rand -hex 8)`, `MONGO_PASSWORD=$(openssl rand -hex 32)`, `MEILI_MASTER_KEY=$(openssl rand -hex 32)` e `RAG_DB_PASSWORD=$(openssl rand -hex 32)`. Copie cada valor para a variável correspondente. Nunca reutilize os valores de exemplo.
+7. Inicie:
    `cd /opt/mysticia && docker compose --env-file deploy/.env -f deploy/compose.production.yaml up -d --build`
 7. Confira:
    `docker compose --env-file deploy/.env -f deploy/compose.production.yaml ps`
