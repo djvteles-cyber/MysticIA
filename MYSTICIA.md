@@ -65,7 +65,7 @@ Limites conhecidos:
 
 Arquivos adicionados na branch `mysticia/mobile-agent-testers-integration`:
 
-- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS e despacha apenas personas web para a cópia própria do testador.
+- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS pública e despacha apenas personas web para a cópia própria do testador; permite escolher `source_ref` (padrão `dev`) para garantir que a versão testada corresponda à branch desejada.
 - `docs/qa/mobile-agent-testers.md`: pré-requisitos, configuração, execução, privacidade e custos.
 
 A integração espera:
@@ -95,6 +95,7 @@ Nenhum teste automatizado de agentes foi iniciado nesta integração. Não há r
 - [x] Workflow manual de QA web adicionado.
 - [x] Documentação de integração adicionada.
 - [x] Integração ajustada para despachar para uma cópia própria do testador, protegendo a chave privada dos relatórios.
+- [x] Workflow permite selecionar a branch do MysticIA a testar, evitando testar `main` por engano.
 - [ ] Configurar cópia própria do `mobile-agent-testers`.
 - [ ] Configurar `MOBILE_AGENT_TESTERS_TOKEN` no MysticIA.
 - [ ] Preparar implantação staging pública e conta de teste fictícia.
