@@ -1,0 +1,96 @@
+name: MysticIA deployment
+
+on:
+  pull_request:
+    paths:
+      - "deploy/**"
+      - ".github/workflows/deploy-mysticia.yml"
+      - "Dockerfile"
+  push:
+    branches: [main]
+    paths:
+      - "deploy/**"
+      - ".github/workflows/deploy-mysticia.yml"
+      - "Dockerfile"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mysticia-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate production Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Load example environment
+        run: cp deploy/.env.production.example deploy/.env
+      - name: Validate Compose configuration
+        run: docker compose --env-file deploy/.env -f deploy/compose.production.yaml config --quiet
+
+  deploy:
+    name: Deploy to configured server
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployment secrets
+        id: config
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ] || [ -z "$DEPLOY_PATH" ]; then
+            echo "::notice::Deploy ignorado: configure DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS e DEPLOY_PATH nos Actions secrets."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$DEPLOY_PATH" in
+            /*) ;;
+            *) echo "DEPLOY_PATH precisa ser absoluto." >&2; exit 1 ;;
+          esac
+          case "$DEPLOY_PATH" in
+            *[!A-Za-z0-9_./-]*) echo "DEPLOY_PATH contém caracteres não permitidos." >&2; exit 1 ;;
+          esac
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy over SSH
+        if: steps.config.outputs.ready == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+          if [ -d "$DEPLOY_PATH/.git" ]; then
+            git -C "$DEPLOY_PATH" fetch origin main
+            git -C "$DEPLOY_PATH" reset --hard origin/main
+          else
+            git clone --branch main --depth 1 https://github.com/djvteles-cyber/MysticIA.git "$DEPLOY_PATH"
+          fi
+          test -f "$DEPLOY_PATH/deploy/.env" || {
+            echo "Arquivo deploy/.env ausente. Faça a preparação única descrita em deploy/README.md." >&2
+            exit 1
+          }
+          cd "$DEPLOY_PATH"
+          docker compose --env-file deploy/.env -f deploy/compose.production.yaml up -d --build --remove-orphans
+          REMOTE
+      - name: Report deployment not configured
+        if: steps.config.outputs.ready != 'true'
+        run: echo "Workflow validado; deploy real aguarda a configuração do servidor e dos secrets."
