@@ -65,7 +65,7 @@ Limites conhecidos:
 
 Arquivos adicionados na branch `mysticia/mobile-agent-testers-integration`:
 
-- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS pública e despacha apenas personas web para a cópia própria do testador; permite escolher `source_ref` (padrão `dev`), validado com `git check-ref-format --branch`, para garantir que a versão testada corresponda a uma branch válida.
+- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS pública sem credenciais/query/fragmento, rejeita endereços locais e valida `source_ref` (padrão `dev`) com `git check-ref-format --branch`; despacha apenas personas web para a cópia própria do testador.
 - `docs/qa/mobile-agent-testers.md`: pré-requisitos, configuração, execução, privacidade e custos.
 
 A integração espera:
