@@ -19,10 +19,11 @@ Os agentes são testadores: não alteram nem corrigem automaticamente o código 
 
 ## Pré-requisitos (uma única configuração)
 
-1. Disponibilizar uma implantação **staging pública por HTTPS**, com dados fictícios e uma conta de teste.
-2. Criar um token do GitHub com permissão para disparar Actions no repositório `pierridotite/mobile-agent-testers`.
-3. Salvar esse token como secret `MOBILE_AGENT_TESTERS_TOKEN` em **Settings → Secrets and variables → Actions** do MysticIA.
-4. Configurar `LLM_API_KEY` como secret no repositório `pierridotite/mobile-agent-testers`, usando uma chave de provedor compatível. A execução do modelo pode gerar cobrança; o modelo `haiku` costuma consumir menos que `sonnet`, mas não é gratuito.
+1. Criar uma cópia própria do projeto a partir do template `pierridotite/mobile-agent-testers` (o README oficial recomenda `gh repo create SEU_REPO --public --template pierridotite/mobile-agent-testers --clone`).
+2. Dentro da cópia, executar `./setup.sh` (Windows: `./setup.ps1`). O script gera o par de chaves, mantém a chave privada na sua máquina, configura `ARTIFACT_PASSPHRASE`, solicita a credencial do modelo e publica `results_public.pem`. **Guarde a chave privada**: sem ela não será possível descriptografar os relatórios.
+3. Criar um token do GitHub com permissão para disparar Actions na sua cópia do testador.
+4. Salvar esse token como secret `MOBILE_AGENT_TESTERS_TOKEN` em **Settings → Secrets and variables → Actions** do MysticIA.
+5. No workflow do MysticIA, informar o nome da sua cópia no campo `tester_repo` (`dono/repositorio`).
 
 Não coloque tokens, chaves ou senhas em arquivos, parâmetros públicos de workflow ou mensagens de chat.
 
@@ -39,7 +40,7 @@ No GitHub do MysticIA:
 5. Inicie a execução e acompanhe o relatório no repositório mobile-agent-testers.
 
 O workflow envia os parâmetros:
-- `source_repo=djvteles-cyber/MysticIA`
+- `source_repo=djvteles-cyber/MysticIA` (repositório público; não exige `SOURCE_REPO_TOKEN`)
 - `ref=main`
 - `android_personas=none`
 - `ios_personas=none`
@@ -49,7 +50,8 @@ O workflow envia os parâmetros:
 
 - Não use o endereço da produção: os agentes interagem com a interface.
 - Use somente contas e dados fictícios no staging.
-- A execução requer credenciais externas e pode consumir créditos de API.
+- A cópia do testador deve ter sua própria chave pública; não despache os resultados para o repositório original do mantenedor.
+- A execução requer credenciais externas. Uma assinatura Claude compatível pode usar o token de assinatura; uma chave de API pode gerar cobrança. Não existe garantia de execução gratuita.
 - Nenhum teste foi iniciado automaticamente por esta alteração.
 - O relatório dos agentes não substitui testes unitários, integração, typecheck ou revisão humana.
 
