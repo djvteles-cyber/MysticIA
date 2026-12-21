@@ -86,9 +86,9 @@ jobs:
                 value.startsWith('fd') || value.startsWith('fe8') ||
                 value.startsWith('fe9') || value.startsWith('fea') ||
                 value.startsWith('feb') || value.startsWith('fec') ||
-              value.startsWith('fed') || value.startsWith('fee') ||
-              value.startsWith('fef') || value.startsWith('ff') ||
-                value.startsWith('::ffff:');
+                value.startsWith('fed') || value.startsWith('fee') ||
+                value.startsWith('fef') || value.startsWith('ff') ||
+                value.startsWith('::ffff:') || value.startsWith('2001:db8:');
             }
             return true;
           };
