@@ -57,6 +57,7 @@ jobs:
           node <<'NODE'
           const { lookup } = require('node:dns/promises');
           const { isIP } = require('node:net');
+          const { execFileSync } = require('node:child_process');
 
           const fail = (message) => {
             console.error(message);
@@ -122,10 +123,11 @@ jobs:
             }
 
             const ref = process.env.SOURCE_REF;
-            if (!ref || ref.startsWith('/') || ref.endsWith('/') || ref.includes('..') ||
-                ref.includes('//') || ref.includes('\\\\') || ref.includes('@{') ||
-                !/^[A-Za-z0-9._/-]+$/.test(ref)) {
-              fail('SOURCE_REF must be a valid branch name.');
+            if (!ref) fail('SOURCE_REF is required.');
+            try {
+              execFileSync('git', ['check-ref-format', '--branch', ref], { stdio: 'ignore' });
+            } catch {
+              fail('SOURCE_REF must be a valid Git branch name.');
             }
 
             const target = process.env.TESTER_REPO;
