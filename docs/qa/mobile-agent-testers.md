@@ -41,6 +41,8 @@ No GitHub do MysticIA:
 6. Escolha as personas web e o modelo.
 7. Inicie a execução e acompanhe a execução na sua cópia do mobile-agent-testers.
 
+A branch informada em `source_ref` é validada pelo próprio Git (`git check-ref-format --branch`) antes do despacho; nomes inválidos interrompem a execução.
+
 O workflow envia os parâmetros:
 - `source_repo=djvteles-cyber/MysticIA` (repositório público; não exige `SOURCE_REPO_TOKEN`)
 - `ref=source_ref` (branch escolhida na execução; padrão `dev`)
