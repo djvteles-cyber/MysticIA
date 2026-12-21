@@ -44,7 +44,7 @@ services:
       - internal
 
   mongodb:
-    image: mongo:8.0
+    image: docker.io/library/mongo:8.0
     restart: unless-stopped
     command: ["mongod", "--auth", "--bind_ip_all"]
     environment:
@@ -61,7 +61,7 @@ services:
       - internal
 
   meilisearch:
-    image: getmeili/meilisearch:v1.35.1
+    image: docker.io/getmeili/meilisearch:v1.35.1
     restart: unless-stopped
     environment:
       MEILI_NO_ANALYTICS: "true"
@@ -72,7 +72,7 @@ services:
       - internal
 
   vectordb:
-    image: pgvector/pgvector:0.8.0-pg15-trixie
+    image: docker.io/pgvector/pgvector:0.8.0-pg15-trixie
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${RAG_DB_NAME}
@@ -107,7 +107,7 @@ services:
       - internal
 
   caddy:
-    image: caddy:2
+    image: docker.io/library/caddy:2
     restart: unless-stopped
     depends_on:
       - api
