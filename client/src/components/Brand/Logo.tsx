@@ -7,7 +7,7 @@ import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
 
 /** Served with the app; shown when no logo is configured or the configured one fails to load. */
-export const DEFAULT_LOGO = 'assets/logo.svg';
+export const DEFAULT_LOGO = 'assets/mysticia-logo.svg';
 
 type Branding = { title?: string; url?: string; darkUrl?: string };
 
