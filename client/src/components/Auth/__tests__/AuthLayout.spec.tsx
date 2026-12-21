@@ -297,22 +297,22 @@ describe('AuthLayout stability', () => {
     expect(fallback.parentElement).toHaveClass('h-10');
   });
 
-  test('defaults blank appTitle to LibreChat and never mounts an unsafe configured logo', () => {
+  test('defaults blank appTitle to MysticIA and never mounts an unsafe configured logo', () => {
     const { container } = setup({
       pathname: '/login',
       appTitle: '   ',
       interfaceConfig: { logo: { url: 'javascript:alert(1)' } },
     });
 
-    const logo = screen.getByRole('img', { name: /LibreChat Logo/i });
+    const logo = screen.getByRole('img', { name: /MysticIA Logo/i });
     expect(container.querySelectorAll('img')).toHaveLength(1);
-    expect(logo).toHaveAttribute('src', 'assets/logo.svg');
+    expect(logo).toHaveAttribute('src', 'assets/mysticia-logo.svg');
   });
 
   test('retries the bundled logo as a new image when the configured one is the same file and fails', () => {
     const { container } = setup({
       pathname: '/login',
-      interfaceConfig: { logo: { url: 'assets/logo.svg' } },
+      interfaceConfig: { logo: { url: 'assets/mysticia-logo.svg' } },
     });
     const configured = container.querySelector('img') as HTMLImageElement;
 
