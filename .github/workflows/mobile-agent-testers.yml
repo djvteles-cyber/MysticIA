@@ -78,7 +78,9 @@ jobs:
               return value === '::' || value === '::1' || value.startsWith('fc') ||
                 value.startsWith('fd') || value.startsWith('fe8') ||
                 value.startsWith('fe9') || value.startsWith('fea') ||
-                value.startsWith('feb') || value.startsWith('ff') ||
+                value.startsWith('feb') || value.startsWith('fec') ||
+              value.startsWith('fed') || value.startsWith('fee') ||
+              value.startsWith('fef') || value.startsWith('ff') ||
                 value.startsWith('::ffff:');
             }
             return true;
