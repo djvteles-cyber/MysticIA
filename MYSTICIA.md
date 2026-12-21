@@ -67,6 +67,7 @@ Arquivos adicionados na branch `mysticia/mobile-agent-testers-integration`:
 
 - `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS pública sem credenciais/query/fragmento, rejeita endereços locais, valida `source_ref` com `git check-ref-format --branch` e confirma pela API que `tester_repo` é um fork de `pierridotite/mobile-agent-testers` e usa a branch padrão desse fork para localizar o workflow; despacha apenas personas web.
 - `docs/qa/mobile-agent-testers.md`: pré-requisitos, configuração, execução, privacidade e custos.
+- `.github/scripts/merge-gate.mjs` e `merge-gate.test.mjs`: corrigida a descoberta de suites ignoradas por filtros de caminho; agora a verificação lista as execuções do commit e identifica cada workflow pelo campo `path`, com teste unitário dedicado. O check anterior falhava ao consultar o endpoint de execuções por nome de arquivo (HTTP 404); a nova execução de CI precisa confirmar a correção.
 
 A integração espera:
 1. Uma implantação staging pública por HTTPS, com dados fictícios.
