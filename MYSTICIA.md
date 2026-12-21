@@ -65,7 +65,7 @@ Limites conhecidos:
 
 Arquivos adicionados na branch `mysticia/mobile-agent-testers-integration`:
 
-- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS pública sem credenciais/query/fragmento, rejeita endereços locais, valida `source_ref` com `git check-ref-format --branch` e confirma pela API que `tester_repo` é um fork de `pierridotite/mobile-agent-testers`; despacha apenas personas web.
+- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS pública sem credenciais/query/fragmento, rejeita endereços locais, valida `source_ref` com `git check-ref-format --branch` e confirma pela API que `tester_repo` é um fork de `pierridotite/mobile-agent-testers` e usa a branch padrão desse fork para localizar o workflow; despacha apenas personas web.
 - `docs/qa/mobile-agent-testers.md`: pré-requisitos, configuração, execução, privacidade e custos.
 
 A integração espera:
