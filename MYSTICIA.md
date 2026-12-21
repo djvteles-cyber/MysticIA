@@ -1,0 +1,126 @@
+# MysticIA — Documento Mestre
+
+> Documento central de direção, arquitetura, decisões e andamento do projeto. Atualizar este arquivo quando uma decisão estrutural mudar.
+
+## 1. Identidade e objetivo
+
+**MysticIA** é o projeto de IA unificada baseado no LibreChat. A intenção é evoluir a plataforma existente para concentrar experiências de criação e desenvolvimento com IA, preservando a base funcional do LibreChat em vez de reconstruir uma plataforma de chat do zero.
+
+- Repositório: https://github.com/djvteles-cyber/MysticIA
+- Base técnica atual: LibreChat, versão declarada no `package.json`: `v0.8.9`.
+- Licença da base: MIT (consulte também o arquivo `LICENSE`).
+- Branch padrão atual: `main`.
+- Branch de desenvolvimento: `dev`.
+
+## 2. Arquitetura de referência
+
+O repositório mantém a arquitetura modular do LibreChat:
+
+| Área | Responsabilidade |
+|---|---|
+| `client/` | Aplicação React e interface web |
+| `packages/api/` | Serviços e lógica de backend em TypeScript |
+| `packages/data-provider/` | Tipos, configuração e contratos compartilhados |
+| `packages/data-schemas/` | Modelos e operações de persistência |
+| `packages/client/` | Primitivos e componentes compartilhados |
+| `packages/chat/` | Estado, transporte e componentes compartilhados de chat |
+| `api/` | Camada legada de integração/rotas; não adicionar nova lógica de negócio aqui |
+| `config/`, `docker-compose*.yml` | Configuração e execução/deploy |
+| `.github/workflows/` | CI, verificações e automações |
+
+### Regras obrigatórias de contribuição
+
+- Ler `AGENTS.md` antes de alterar código.
+- Desenvolvimento normal parte de `dev` e abre PR para `dev`; não enviar alterações comuns diretamente para `main`.
+- Manter cada PR focada e pequena.
+- Lógica nova de backend em TypeScript dentro de `packages/api`; persistência em `packages/data-schemas`.
+- Novos limites, timeouts e toggles configuráveis devem entrar em `configSchema` de `packages/data-provider/src/config.ts`, com defaults compatíveis.
+- Textos visíveis devem ser localizados usando o sistema de tradução existente.
+- Preservar temas claro/escuro, acessibilidade e movimento reduzido.
+- Para cada workspace alterado, executar `npx tsc --noEmit`; rodar testes focados e verificações estáticas indicadas em `AGENTS.md`.
+- Mudanças em inicialização, autenticação, configuração, arquivos ou carregamento de mensagens também exigem avaliar/rodar `npm run lighthouse`.
+
+## 3. Componentes externos planejados
+
+### LibreChat
+
+É a plataforma principal e a base da interface e do backend do MysticIA. Mudanças devem ser incrementais, mantendo compatibilidade com a arquitetura e as instruções de contribuição existentes.
+
+Projeto upstream: https://github.com/LibreChat-AI/LibreChat
+
+### mobile-agent-testers
+
+Componente auxiliar de QA. A integração preparada usa personas web para explorar a interface do MysticIA em uma implantação de staging e produzir relatórios de defeitos.
+
+Projeto: https://github.com/pierridotite/mobile-agent-testers
+
+Limites conhecidos:
+- Os agentes exploram e relatam; não corrigem o código automaticamente.
+- Não substituem testes determinísticos, revisão de código ou verificações de segurança.
+- O MysticIA é web; esta integração desativa personas Android e iOS.
+- Os resultados são criptografados com a chave pública da instalação do testador. A chave privada correspondente deve permanecer com o responsável pelo projeto.
+- Não usar o repositório upstream do testador como destino dos relatórios. Criar uma cópia própria e executar o setup oficial nela.
+
+## 4. Integração de QA preparada
+
+Arquivos adicionados na branch `mysticia/mobile-agent-testers-integration`:
+
+- `.github/workflows/mobile-agent-testers.yml`: execução manual, valida URL HTTPS e despacha apenas personas web para a cópia própria do testador.
+- `docs/qa/mobile-agent-testers.md`: pré-requisitos, configuração, execução, privacidade e custos.
+
+A integração espera:
+1. Uma implantação staging pública por HTTPS, com dados fictícios.
+2. Uma cópia própria do `mobile-agent-testers`, configurada com `./setup.sh` (ou `setup.ps1` no Windows), incluindo chave pública e segredos do workflow.
+3. Um secret `MOBILE_AGENT_TESTERS_TOKEN` no MysticIA, com permissão para disparar Actions na cópia do testador.
+4. Credencial de modelo configurada na cópia do testador. O uso de API pode gerar cobrança; não presumir que a execução é gratuita.
+
+Nenhum teste automatizado de agentes foi iniciado nesta integração. Não há relatório de QA até que os pré-requisitos sejam configurados e uma execução seja disparada.
+
+## 5. Fluxo de desenvolvimento
+
+1. Consultar este documento, `AGENTS.md` e `CONTEXT.md`.
+2. Identificar um problema ou melhoria específica e conferir se já existe implementação ou issue.
+3. Criar uma branch de trabalho a partir de `dev`.
+4. Fazer a menor alteração coerente possível, incluindo testes e traduções quando aplicável.
+5. Executar os testes e verificações adequados ao escopo.
+6. Revisar o diff, segredos, permissões, compatibilidade e comportamento de falha.
+7. Abrir PR para `dev`, descrevendo problema, solução, testes executados e limitações.
+8. Não fazer merge ou deploy automaticamente sem autorização explícita.
+
+## 6. Estado atual registrado
+
+- [x] Repositório MysticIA identificado como fork do LibreChat.
+- [x] Branch `dev` criada a partir de `main`.
+- [x] Branch `mysticia/mobile-agent-testers-integration` criada.
+- [x] Workflow manual de QA web adicionado.
+- [x] Documentação de integração adicionada.
+- [x] Integração ajustada para despachar para uma cópia própria do testador, protegendo a chave privada dos relatórios.
+- [ ] Configurar cópia própria do `mobile-agent-testers`.
+- [ ] Configurar `MOBILE_AGENT_TESTERS_TOKEN` no MysticIA.
+- [ ] Preparar implantação staging pública e conta de teste fictícia.
+- [ ] Configurar credencial do modelo na cópia do testador.
+- [ ] Executar primeira rodada de QA e revisar os relatórios.
+- [ ] Revisar e integrar a PR #1 após verificações.
+
+PR de integração: https://github.com/djvteles-cyber/MysticIA/pull/1
+
+## 7. Segurança, privacidade e custos
+
+- Nunca gravar tokens, senhas, chaves privadas ou credenciais em commits, issues ou logs.
+- Não colocar segredos em inputs de workflows: os inputs de execução podem ser visíveis no GitHub.
+- Usar staging com dados fictícios; não apontar agentes exploratórios para produção.
+- Guardar a chave privada de descriptografia fora do GitHub e fazer backup seguro.
+- Considerar que Actions, modelos externos, armazenamento e deploy podem ter limites ou custos próprios.
+- Não disparar workflows que chamem modelos pagos sem credenciais e autorização apropriadas.
+- Não alegar que testes passaram sem evidência de execução.
+
+## 8. Histórico de decisões
+
+| Decisão | Estado |
+|---|---|
+| Usar LibreChat como plataforma principal | Ativa |
+| Manter MysticIA como projeto unificado | Ativa |
+| Usar mobile-agent-testers como apoio de QA | Preparada; depende de configuração |
+| Testar a interface web com personas web | Preparada |
+| Desativar personas Android/iOS nesta integração | Ativa |
+| Não enviar relatórios criptografados para a chave do upstream | Ativa |
