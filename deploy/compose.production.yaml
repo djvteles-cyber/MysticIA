@@ -9,6 +9,7 @@ services:
         BUILD_BRANCH: main
     image: mysticia:local
     restart: unless-stopped
+    stop_grace_period: 75s
     init: true
     env_file:
       - ./.env
@@ -17,6 +18,8 @@ services:
       PORT: 3080
       NODE_ENV: production
       APP_TITLE: MysticIA
+      APP_LOGO_URL: assets/mysticia-logo.svg
+      APP_ICON_URL: assets/mysticia-logo.svg
       TRUST_PROXY: "1"
       MONGO_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongodb:27017/LibreChat?authSource=admin
       MEILI_HOST: http://meilisearch:7700
@@ -35,6 +38,7 @@ services:
       - mysticia-data:/app/data
       - ./uploads:/app/uploads
       - ./logs:/app/logs
+      - ../librechat.yaml:/app/librechat.yaml:ro
       - ./images:/app/client/public/images
     networks:
       - internal
