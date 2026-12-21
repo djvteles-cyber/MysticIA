@@ -102,10 +102,10 @@ jobs:
             }
 
             const hostname = url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
-            if (url.protocol !== 'https:' || url.username || url.password ||
+            if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
                 !hostname.includes('.') || ['localhost', 'localhost.localdomain'].includes(hostname) ||
                 ['.localhost', '.local', '.internal', '.test', '.invalid', '.example'].some((suffix) => hostname.endsWith(suffix))) {
-              fail('WEB_URL must use HTTPS and a public hostname without credentials.');
+              fail('WEB_URL must use HTTPS, a public hostname, and no credentials, query string, or fragment.');
             }
 
             let addresses;
