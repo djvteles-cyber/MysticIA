@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">MysticIA</title>
+  <defs>
+    <linearGradient id="mystic-gradient" x1="72" y1="64" x2="440" y2="448" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset="0.52" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="mystic-highlight" x1="128" y1="112" x2="384" y2="400" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#C7D2FE" stop-opacity=".9"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="132" fill="#111827"/>
+  <path d="M110 362V150c0-17 20-25 31-12l115 132 115-132c11-13 31-5 31 12v212h-68V253L278 342c-7 8-19 8-26 0l-56-89v109z" fill="url(#mystic-gradient)"/>
+  <path d="M256 74l12 30 30 12-30 12-12 30-12-30-30-12 30-12z" fill="url(#mystic-highlight)"/>
+  <circle cx="385" cy="128" r="12" fill="#22D3EE"/>
+</svg>
