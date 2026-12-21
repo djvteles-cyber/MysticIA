@@ -151,6 +151,11 @@ jobs:
           github-token: ${{ secrets.MOBILE_AGENT_TESTERS_TOKEN }}
           script: |
             const [owner, repo] = process.env.TESTER_REPO.split('/');
+            const target = await github.rest.repos.get({ owner, repo });
+            if (!target.data.fork || target.data.parent?.full_name?.toLowerCase() !== 'pierridotite/mobile-agent-testers') {
+              core.setFailed('TESTER_REPO must be a fork of pierridotite/mobile-agent-testers.');
+              return;
+            }
             await github.rest.actions.createWorkflowDispatch({
               owner,
               repo,
