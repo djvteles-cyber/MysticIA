@@ -11,6 +11,11 @@ on:
         description: Public staging URL of MysticIA (never production)
         required: true
         type: string
+      source_ref:
+        description: Branch of MysticIA to test
+        required: true
+        default: dev
+        type: string
       web_personas:
         description: Web personas to run
         required: true
@@ -47,6 +52,7 @@ jobs:
         env:
           WEB_URL: ${{ inputs.web_url }}
           TESTER_REPO: ${{ inputs.tester_repo }}
+          SOURCE_REF: ${{ inputs.source_ref }}
         run: |
           node <<'NODE'
           const { lookup } = require('node:dns/promises');
@@ -115,6 +121,13 @@ jobs:
               fail('WEB_URL must resolve only to public IP addresses.');
             }
 
+            const ref = process.env.SOURCE_REF;
+            if (!ref || ref.startsWith('/') || ref.endsWith('/') || ref.includes('..') ||
+                ref.includes('//') || ref.includes('\\\\') || ref.includes('@{') ||
+                !/^[A-Za-z0-9._/-]+$/.test(ref)) {
+              fail('SOURCE_REF must be a valid branch name.');
+            }
+
             const target = process.env.TESTER_REPO;
             const parts = target.split('/');
             if (parts.length !== 2 || parts.some((part) => !/^[A-Za-z0-9_.-]+$/.test(part)) ||
@@ -131,6 +144,7 @@ jobs:
           WEB_PERSONAS: ${{ inputs.web_personas }}
           TEST_MODEL: ${{ inputs.model }}
           TESTER_REPO: ${{ inputs.tester_repo }}
+          SOURCE_REF: ${{ inputs.source_ref }}
         with:
           github-token: ${{ secrets.MOBILE_AGENT_TESTERS_TOKEN }}
           script: |
@@ -142,7 +156,7 @@ jobs:
               ref: 'main',
               inputs: {
                 source_repo: 'djvteles-cyber/MysticIA',
-                ref: 'main',
+                ref: process.env.SOURCE_REF,
                 web_personas: process.env.WEB_PERSONAS,
                 web_url: process.env.WEB_URL,
                 android_personas: 'none',
