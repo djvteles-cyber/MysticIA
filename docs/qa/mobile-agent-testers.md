@@ -25,7 +25,7 @@ Os agentes são testadores: não alteram nem corrigem automaticamente o código 
 4. Salvar esse token como secret `MOBILE_AGENT_TESTERS_TOKEN` em **Settings → Secrets and variables → Actions** do MysticIA.
 5. No workflow do MysticIA, informar o nome da sua cópia no campo `tester_repo` (`dono/repositorio`).
 
-Não coloque tokens, chaves ou senhas em arquivos, parâmetros públicos de workflow ou mensagens de chat.
+Não coloque tokens, chaves, senhas ou parâmetros de autenticação na URL de staging (incluindo query string e fragmento), em arquivos, inputs públicos de workflow ou mensagens de chat. O workflow rejeita URLs com credenciais, query string ou fragmento.
 
 ## Como iniciar
 
