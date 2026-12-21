@@ -28,6 +28,8 @@ Não coloque tokens, chaves ou senhas em arquivos, parâmetros públicos de work
 
 ## Como iniciar
 
+O GitHub só disponibiliza o botão **Run workflow** para workflows presentes na branch padrão. Esta alteração está em uma PR para `dev`; depois da revisão, ela precisa entrar no fluxo normal de sincronização de `dev` para `main` para aparecer no menu Actions.
+
 No GitHub do MysticIA:
 
 1. Abra **Actions → Mobile Agent Testers**.
