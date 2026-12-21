@@ -37,12 +37,13 @@ No GitHub do MysticIA:
 2. Clique em **Run workflow**.
 3. Informe `tester_repo` no formato `dono/repositorio`.
 4. Informe a URL HTTPS da implantação staging.
-5. Escolha as personas web e o modelo.
-6. Inicie a execução e acompanhe a execução na sua cópia do mobile-agent-testers.
+5. Informe `source_ref` com a branch do MysticIA que deseja testar (o padrão é `dev`; use a branch da PR para testar alterações ainda não integradas).
+6. Escolha as personas web e o modelo.
+7. Inicie a execução e acompanhe a execução na sua cópia do mobile-agent-testers.
 
 O workflow envia os parâmetros:
 - `source_repo=djvteles-cyber/MysticIA` (repositório público; não exige `SOURCE_REPO_TOKEN`)
-- `ref=main`
+- `ref=source_ref` (branch escolhida na execução; padrão `dev`)
 - `android_personas=none`
 - `ios_personas=none`
 - `web_personas` e `web_url` escolhidos na execução.
